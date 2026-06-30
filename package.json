@@ -1,0 +1,27 @@
+{
+  "name": "monkey-tracking-platform",
+  "private": true,
+  "version": "2.0.0",
+  "packageManager": "pnpm@11.1.0",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "db:migrate": "turbo run db:migrate --filter=@app/api",
+    "db:studio": "turbo run db:studio --filter=@app/api",
+    "test": "turbo run test",
+    "e2e": "turbo run e2e"
+  },
+  "devDependencies": {
+    "turbo": "^2.5.4",
+    "typescript": "^5.8.3"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["sharp", "esbuild", "@sentry/cli", "better-auth"]
+  }
+}

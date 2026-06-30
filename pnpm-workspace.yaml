@@ -1,0 +1,6 @@
+packages:
+  - "packages/*"
+  - "scripts/*"
+allowBuilds:
+  '@sentry/cli': true
+  msgpackr-extract: true

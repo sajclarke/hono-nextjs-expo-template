@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+@theme {
+  --color-status-new: #ef4444;
+  --color-status-acknowledged: #f97316;
+  --color-status-assigned: #3b82f6;
+  --color-status-resolved: #22c55e;
+}

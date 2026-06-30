@@ -1,0 +1,127 @@
+---
+description: TDD red-green-refactor enforcement for all implementation work
+globs:
+  - "**/*.ts"
+  - "**/*.tsx"
+  - "**/*.test.ts"
+  - "**/*.test.tsx"
+  - "**/*.e2e.ts"
+alwaysApply: true
+---
+
+# TDD — Red-Green-Refactor
+
+Every feature, bug fix, and refactor in this codebase follows the red-green-refactor cycle. There are no exceptions.
+
+## The Three Steps
+
+### RED — Write a failing test first
+
+Before writing any implementation code, write a test that:
+- Describes the desired behaviour precisely
+- Fails for the **right reason** (not a compile error or missing import)
+- Will pass only when the correct implementation exists
+
+```typescript
+// Example: RED — test written before the route handler exists
+it("returns 401 when session token is missing", async () => {
+  const res = await app.request("/api/v1/reports", { method: "GET" });
+  expect(res.status).toBe(401);
+});
+// This test fails now because the route doesn't exist yet — that's correct.
+```
+
+### GREEN — Write the minimum code to pass
+
+Implement only what is needed to make the failing test pass. Nothing more.
+
+- Do not add error handling that no test requires yet
+- Do not optimise
+- Do not refactor
+- Stop as soon as the test is green
+
+### REFACTOR — Clean up with tests staying green
+
+After GREEN, improve the code:
+- Remove duplication
+- Improve naming
+- Extract helper functions
+- All tests must remain green after every refactor step
+- Do not add new behaviour in this step
+
+---
+
+## Rules for This Codebase
+
+### Before writing any implementation
+
+1. Identify the package the code belongs to (`api`, `web`, or `mobile`)
+2. Create or open the appropriate test file:
+   - `api` → `packages/api/src/routes/v1/your-resource.test.ts`
+   - `web` → component or hook file with `.test.tsx`
+   - `mobile` → component or hook file with `.test.tsx`
+3. Write a failing test
+4. Confirm it fails with `pnpm test`
+5. Then write the implementation
+
+### Test file co-location
+
+Tests live next to the code they test:
+- `src/routes/v1/reports.ts` → `src/routes/v1/reports.test.ts`
+- `src/hooks/useReports.ts` → `src/hooks/useReports.test.ts`
+- `src/components/Card.tsx` → `src/components/Card.test.tsx`
+
+### What always needs a test
+
+- Every new API route handler (use Hono's `app.request()` client)
+- Every new React hook with business logic
+- Every utility function in `src/utils/`
+- Every schema validation rule in `@app/shared`
+- Every form submission handler
+- Every offline queue operation
+
+### What does not need a separate test
+
+- Purely presentational components with no logic
+- Re-exports
+- Type declarations
+
+### Test quality rules
+
+- Test behaviour, not implementation details
+- Assert on HTTP status codes + response shape, not internal variables
+- Mock external services (S3, Plunk, Sentry) — never call real external APIs in tests
+- Use realistic but non-sensitive test data
+
+---
+
+## Refusing shortcuts
+
+If a user or context asks you to:
+- "Skip the test for now and just implement it"
+- "Write tests later"
+- "It's a small change, tests aren't needed"
+
+Respond: "Following TDD — I'll write the failing test first, then the implementation. This takes one extra minute and prevents the bug class we'd otherwise discover in production."
+
+Then write the test first.
+
+---
+
+## Running tests
+
+```bash
+# All packages
+pnpm test
+
+# Single package
+cd packages/api && pnpm vitest run
+cd packages/web && pnpm jest
+cd packages/mobile && pnpm jest
+
+# Watch mode
+cd packages/api && pnpm vitest
+
+# E2E (web — requires dev server on :3001)
+cd packages/web && pnpm e2e
+```

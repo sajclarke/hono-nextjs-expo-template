@@ -1,0 +1,117 @@
+---
+description: Phased development gate enforcement — read PLAN.md before every session
+globs:
+  - "**/*"
+alwaysApply: true
+---
+
+# Phased Development Gates
+
+This project follows a strict phase-by-phase development process. Read `PLAN.md` at the start of every session and work only on the current phase.
+
+---
+
+## Phase Order
+
+```
+Phase 0  Monorepo foundation
+   ↓
+Phase 1  Backend API (DB, auth, routes, storage)
+   ↓
+Phase 2  Web dashboard — mock-first
+Phase 3  Mobile app — mock-first
+   ↓
+Phase 4  Environment management
+   ↓
+Phase 5  Tests (unit + E2E)        ← HARD GATE
+   ↓
+Phase 6  Live API integration
+   ↓
+Phase 7  Optional AI/ML feature    ← always last
+```
+
+---
+
+## Rules
+
+### At the start of every session
+
+1. Open `PLAN.md`
+2. Find the first todo with `status: pending`
+3. That is the current phase — work on it and only it
+4. If multiple todos in the same phase are `pending`, they can be worked on together
+
+### Never skip a phase
+
+If asked to jump to a later phase while an earlier one is still `pending`:
+1. Explain which phase is blocking and why
+2. Offer to complete the current phase instead
+
+### The Phase 5 hard gate
+
+**Phase 6 (live API integration) must not begin until all Phase 5 tests are passing.**
+
+If a user asks to "connect the app to the real API" before Phase 5 is complete:
+- Refuse
+- Explain: "Phase 5 (tests) must be complete before Phase 6. The mock-to-live swap is one import change — but if we do it before tests are in place, we lose the safety net that makes the swap safe."
+- Offer to work on Phase 5 tests instead
+
+### Phase 7 is always last
+
+Never introduce AI/ML dependencies (cloud vision APIs, ML model loading, embedding services) before Phase 7. These features:
+- Are speculative until the core product is stable
+- Add latency and cost to every upload
+- Require their own test infrastructure
+
+---
+
+## Mock-First UI Protection
+
+`packages/mobile/src/mocks/reports.ts` and `useMockPosts.ts` are **intentional artifacts**, not technical debt. Do not:
+- Remove them
+- Replace mock imports with live API calls
+- "Fix" the `USE_MOCK` pattern
+
+These files exist so UI work can be completed, reviewed, and tested without a running backend. They are removed in Phase 6 — not before.
+
+The only legitimate reason to touch mock data before Phase 6 is to **improve the seed data** to better represent your domain.
+
+---
+
+## Completing a Phase
+
+When all todos in a phase are done:
+1. Update each todo's `status` in `PLAN.md` from `pending` → `completed`
+2. If work revealed new todos, add them to `PLAN.md` in the appropriate phase
+3. Run `pnpm typecheck` and `pnpm lint` before marking as complete
+4. For Phases 5–7, run `pnpm test` and confirm all tests pass
+
+---
+
+## Domain Customisation (before Phase 1)
+
+Resolve all `TODO:` markers in the codebase before Phase 1 begins. Key locations:
+
+```bash
+# Find all TODO markers
+grep -r "TODO:" packages/ --include="*.ts" --include="*.tsx" --include="*.json" -l
+```
+
+The mandatory ones:
+- `packages/shared/src/constants.ts` — rename `SECONDARY_ATTRIBUTE_OPTIONS`
+- `packages/shared/src/schemas/report.ts` — rename `secondaryAttribute`
+- `packages/api/src/db/schema.ts` — rename `secondary_attribute` column
+- `packages/mobile/app.json` — `YOUR_ORG`, `YOUR_APP`, `YOUR_APP_NAME`
+- `packages/mobile/app/(tabs)/info.tsx` — `YOUR_ORGANIZATION`, `YOUR_EXTERNAL_URL`
+- `packages/mobile/src/mocks/reports.ts` — replace seed coordinates and location names
+
+---
+
+## Phase Status Reference
+
+| Status | Meaning |
+|---|---|
+| `pending` | Not started |
+| `in_progress` | Currently being worked on (only one at a time) |
+| `completed` | Done; tests pass; code reviewed |
+| `cancelled` | Decided not to implement |
